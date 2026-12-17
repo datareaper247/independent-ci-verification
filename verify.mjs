@@ -16,7 +16,7 @@ function inspect(dir, digest) {
 
 const html = inspect(directory, expected);
 assert.throws(() => inspect(directory, '0'.repeat(64)), /digest mismatch/);
-const browser = await chromium.launch({ channel: 'chrome' });
+const browser = await chromium.launch(process.env.CHROME_BIN ? { executablePath: process.env.CHROME_BIN } : { channel: 'chrome' });
 async function check(source, width) {
   const page = await browser.newPage({ viewport: { width, height: 800 }, offline: true });
   try {
