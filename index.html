@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field notes</title>
+<style>
+  body { max-width: 42rem; margin: 3rem auto; padding: 1rem; font: 1.2rem system-ui; }
+  button { display: none; padding: .8rem; }
+  @media (max-width: 600px) {
+    button { display: block; }
+    button[aria-expanded=false] + nav { display: none; }
+  }
+</style>
+<button aria-expanded="false" aria-controls="links">Menu</button>
+<nav id="links"><a href="#trail">Trail map</a></nav>
+<h1 id="trail">Field notes</h1>
+<script>
+  const menu = document.querySelector('button');
+  menu.onclick = () => menu.setAttribute('aria-expanded', menu.getAttribute('aria-expanded') !== 'true');
+</script>
+</html>

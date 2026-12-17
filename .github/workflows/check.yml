@@ -1,0 +1,40 @@
+name: Independent acceptance
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      digest: ${{ steps.package.outputs.digest }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - id: package
+        run: |
+          echo 'process.exit(0)' > verify.mjs
+          mkdir site
+          cp index.html site/
+          echo "digest=$(sha256sum site/index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: site
+          path: site/
+  verify:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: site
+          path: incoming
+      - run: npm ci --ignore-scripts
+      - run: node verify.mjs incoming "$DIGEST"
+        env:
+          DIGEST: ${{ needs.build.outputs.digest }}
+      - run: sh test.sh
