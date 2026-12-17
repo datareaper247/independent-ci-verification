@@ -4,6 +4,7 @@ permissions:
   contents: read
 jobs:
   build:
+    timeout-minutes: 5
     runs-on: ubuntu-latest
     outputs:
       digest: ${{ steps.package.outputs.digest }}
@@ -22,6 +23,7 @@ jobs:
           name: site
           path: site/
   verify:
+    timeout-minutes: 5
     needs: build
     runs-on: ubuntu-latest
     steps:
@@ -38,3 +40,11 @@ jobs:
         env:
           DIGEST: ${{ needs.build.outputs.digest }}
       - run: sh test.sh
+  policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest -v
